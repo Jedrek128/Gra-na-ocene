@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Space Shooter</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- EKRAN IMIENIA -->
+<div id="nameScreen">
+    <h1>Witaj, jak się nazywasz?</h1>
+    <input type="text" id="nameInput" placeholder="Twoje imię">
+    <button id="arrowBtn">➤</button>
+</div>
+
+<!-- EKRAN STARTU GRY -->
+<div id="startScreen" style="display:none;">
+    <button id="startGameBtn">START</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOverScreen" style="display:none;">
+    <h1 id="gameOverText"></h1>
+    <button onclick="restartGame()">Spróbuj ponownie</button>
+</div>
+
+<div id="score">PUNKTY: 0</div>
+<canvas id="gameCanvas"></canvas>
+
+<script src="game.js"></script>
+</body>
+</html>
