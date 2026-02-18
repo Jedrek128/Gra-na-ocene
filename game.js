@@ -7,13 +7,14 @@ canvas.height = window.innerHeight;
 let playerName = "";
 let score = 0;
 let lives = 3;
+let hitCounter = 0;
 let gameRunning = false;
 
 let ship = {
     x: canvas.width / 2,
     y: canvas.height - 100,
     size: 30,
-    speed: 4.25
+    speed: 4.7   // +10% szybciej
 };
 
 let bullets = [];
@@ -21,7 +22,9 @@ let circles = [];
 let keys = {};
 
 let fallSpeed = 1;
-let spawnRate = 1200;
+let spawnRate = 1200; // mniej kulek niż wcześniej
+
+let bonusTextTimer = 0;
 
 // ⭐ GWIAZDY
 const stars = [];
@@ -52,10 +55,10 @@ document.getElementById("startGameBtn").onclick = function() {
 function startGame() {
     score = 0;
     lives = 3;
+    hitCounter = 0;
     fallSpeed = 1;
     bullets = [];
     circles = [];
-
     updateHUD();
 
     ship.x = canvas.width / 2;
@@ -76,7 +79,7 @@ function updateHUD() {
         "PUNKTY: " + score + "<br>ŻYCIA: " + lives;
 }
 
-// 🔴 WIĘCEJ KULEK
+// 🔴 WYWAŻONY SPAWN
 function spawnCircle() {
     circles.push({
         x: Math.random() * canvas.width,
@@ -118,10 +121,9 @@ function update() {
     bullets.forEach(b => b.y -= 7);
     circles.forEach(c => c.y += fallSpeed);
 
-    // STOPNIOWE PRZYSPIESZANIE
-    fallSpeed += 0.0005;
+    fallSpeed += 0.0004;
 
-    // TRAFIENIE KULKI
+    // TRAFIENIA
     bullets.forEach((b, bi) => {
         circles.forEach((c, ci) => {
             let dx = b.x - c.x;
@@ -129,13 +131,22 @@ function update() {
             if (Math.sqrt(dx*dx + dy*dy) < c.radius) {
                 circles.splice(ci,1);
                 bullets.splice(bi,1);
+
                 score++;
+                hitCounter++;
+
+                // BONUSOWE ŻYCIE CO 5 TRAFIEŃ
+                if (hitCounter % 5 === 0) {
+                    lives++;
+                    bonusTextTimer = 120; // ok 2 sekundy
+                }
+
                 updateHUD();
             }
         });
     });
 
-    // KULKA SPADA NA DÓŁ = -1 PUNKT
+    // SPADNIE NA DÓŁ
     circles.forEach((c, ci) => {
         if (c.y > canvas.height) {
             circles.splice(ci,1);
@@ -144,7 +155,7 @@ function update() {
         }
     });
 
-    // ZDERZENIE ZE STATKIEM = -1 ŻYCIE
+    // ZDERZENIE
     circles.forEach((c, ci) => {
         let dx = ship.x - c.x;
         let dy = ship.y - c.y;
@@ -158,6 +169,10 @@ function update() {
             }
         }
     });
+
+    if (bonusTextTimer > 0) {
+        bonusTextTimer--;
+    }
 }
 
 function drawShip() {
@@ -186,14 +201,27 @@ function drawCircles() {
     });
 }
 
+function drawBonusText() {
+    if (bonusTextTimer > 0) {
+        ctx.fillStyle = "red";
+        ctx.font = "50px Orbitron";
+        ctx.textAlign = "center";
+        ctx.fillText("BONUSOWE ŻYCIE", canvas.width / 2, canvas.height / 2);
+    }
+}
+
 function gameLoop() {
     if (!gameRunning) return;
+
     ctx.clearRect(0,0,canvas.width,canvas.height);
+
     drawStars();
     update();
     drawShip();
     drawBullets();
     drawCircles();
+    drawBonusText();
+
     requestAnimationFrame(gameLoop);
 }
 
